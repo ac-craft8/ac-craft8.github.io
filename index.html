@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alejandro Cuevas · Hardware from idea to production</title>
+<meta name="description" content="Alejandro Cuevas, electro-mechanical R&D engineer. Mechanisms, PCBs, firmware and test tooling for early-stage hardware teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a dark workshop wall with light specimen plates. Text sits on graphite,
+   every drawing, render and board sits on a pale plate so the work is the brightest thing on the page. */
+:root {
+  color-scheme: dark;
+  --wall: #101316;
+  --wall-2: #171b20;
+  --plate: #eceef0;
+  --text: #e9ecef;
+  --muted: #98a2ad;
+  --rule: #2a3138;
+  --copper: #d98a4e;
+  --font-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--wall); color: var(--text); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+img { max-width: 100%; display: block; }
+a { color: var(--text); text-decoration-color: var(--copper); text-underline-offset: 4px; }
+a:hover { color: var(--copper); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.label { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 5; background: rgba(16,19,22,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 58px; }
+.top .name { font-family: var(--font-display); font-weight: 700; font-stretch: 110%; letter-spacing: 0.02em; text-decoration: none; }
+.top nav { display: flex; gap: 22px; font-size: 0.9rem; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--text); }
+
+/* Hero */
+.hero { padding: 84px 0 64px; }
+.hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+.hero h1 { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.01em; margin: 14px 0 20px; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--copper); }
+.hero p { max-width: 56ch; color: var(--muted); margin: 0 0 28px; font-size: 1.08rem; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta a { text-decoration: none; padding: 12px 20px; border: 1px solid var(--rule); font-weight: 500; font-size: 0.95rem; }
+.cta a.main { background: var(--copper); border-color: var(--copper); color: #1a120b; }
+.cta a:hover { border-color: var(--copper); color: var(--copper); }
+.cta a.main:hover { background: var(--text); border-color: var(--text); color: var(--wall); }
+.hero-plate { background: var(--plate); padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hero-plate img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.hero-plate img:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+
+/* Proof strip */
+.proof { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--wall-2); }
+.proof .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.proof div { padding: 26px 20px 26px 0; }
+.proof div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+.proof b { display: block; font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.proof span { color: var(--muted); font-size: 0.92rem; }
+
+section { padding: 84px 0; }
+section + section { border-top: 1px solid var(--rule); }
+h2 { font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1.1; margin: 10px 0 14px; text-wrap: balance; }
+.intro { max-width: 62ch; color: var(--muted); margin: 0 0 40px; }
+
+/* Capabilities */
+.caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.cap { background: var(--wall-2); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.cap .plate { background: var(--plate); padding: 18px; }
+.cap .plate img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.cap .body { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.cap h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-stretch: 108%; font-size: 1.3rem; }
+.cap p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+.cap .tools { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text); margin-top: 6px; }
+
+/* Case studies */
+.cases { display: flex; flex-direction: column; gap: 28px; }
+.case { display: grid; grid-template-columns: 0.9fr 1.1fr; background: var(--wall-2); border: 1px solid var(--rule); }
+.case.flip .media { order: 2; }
+.case .media { background: var(--plate); display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 280px; }
+.case .media img { max-height: 320px; object-fit: contain; }
+.case .media.video { padding: 0; background: #000; }
+.case .media.video iframe { width: 100%; height: 100%; min-height: 320px; border: 0; }
+.case .media.figure { background: var(--wall); border-right: 1px solid var(--rule); flex-direction: column; gap: 6px; text-align: center; }
+.case.flip .media.figure { border-right: 0; border-left: 1px solid var(--rule); }
+.case .media.figure b { font-family: var(--font-display); font-weight: 800; font-stretch: 115%; font-size: clamp(3rem, 7vw, 5rem); line-height: 1; color: var(--copper); }
+.case .media.figure span { color: var(--muted); max-width: 24ch; }
+.case .text { padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+.case h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-stretch: 108%; font-size: 1.55rem; line-height: 1.15; text-wrap: balance; }
+.case dl { margin: 4px 0 0; display: grid; grid-template-columns: 92px 1fr; gap: 10px 16px; }
+.case dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+.case dd { margin: 0; }
+.case .refs { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.9rem; margin-top: 4px; }
+
+/* Gallery */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tabs button { font: inherit; font-size: 0.9rem; color: var(--muted); background: transparent; border: 1px solid var(--rule); padding: 9px 16px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: #1a120b; background: var(--copper); border-color: var(--copper); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid a { background: var(--plate); padding: 14px; display: block; }
+.grid img { width: 100%; aspect-ratio: 1; object-fit: contain; transition: transform 0.2s ease; }
+.grid a:hover img { transform: scale(1.04); }
+
+/* Videos */
+.videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.videos iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+
+/* Principles and people */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.principles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.principles li { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 44px 1fr; gap: 12px; }
+.principles li:first-child { border-top: 1px solid var(--rule); }
+.principles .n { font-family: var(--font-mono); color: var(--copper); font-size: 0.85rem; padding-top: 3px; }
+.principles b { display: block; font-weight: 600; }
+.principles span { color: var(--muted); font-size: 0.96rem; }
+blockquote { margin: 0 0 24px; padding: 28px; background: var(--wall-2); border-left: 3px solid var(--copper); }
+blockquote p { margin: 0 0 12px; font-family: var(--font-display); font-weight: 600; font-stretch: 105%; font-size: 1.5rem; line-height: 1.25; }
+blockquote footer { color: var(--muted); font-size: 0.92rem; }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.people b { display: block; font-weight: 600; }
+.people span { color: var(--muted); font-size: 0.93rem; }
+
+/* Background */
+.track { display: flex; flex-direction: column; }
+.track div { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.track div:first-child { border-top: 1px solid var(--rule); }
+.track .y { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.track .o { color: var(--muted); }
+.creds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 44px; }
+.creds h3 { margin: 0 0 12px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); }
+.creds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem; }
+.creds li span { color: var(--muted); }
+
+/* Contact */
+.contact { text-align: left; }
+.contact h2 { font-size: clamp(2.2rem, 5.5vw, 4rem); max-width: 16ch; }
+.contact .cta { margin-top: 28px; }
+footer.end { padding: 28px 0 44px; border-top: 1px solid var(--rule); color: var(--muted); font-family: var(--font-mono); font-size: 0.78rem; }
+footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 860px) {
+  .top nav { display: none; }
+  .hero { padding: 48px 0; }
+  .hero .wrap, .two { grid-template-columns: 1fr; gap: 32px; }
+  .proof .wrap { grid-template-columns: 1fr 1fr; }
+  .proof div { padding: 20px 12px 20px 0; }
+  .proof div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .proof div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  section { padding: 56px 0; }
+  .caps, .videos, .creds { grid-template-columns: 1fr; }
+  .case, .case.flip { grid-template-columns: 1fr; }
+  .case.flip .media { order: 0; }
+  .case .media.figure, .case.flip .media.figure { border: 0; border-bottom: 1px solid var(--rule); }
+  .case .text { padding: 24px; }
+  .case dl { grid-template-columns: 1fr; gap: 2px; }
+  .case dd { margin-bottom: 8px; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .track div { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#top">ALEJANDRO CUEVAS</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#bench">Bench</a>
+      <a href="#approach">Approach</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="label">Electro-mechanical R&amp;D engineer · Fort Lauderdale, FL</span>
+        <h1>I build the hardware between <em>the idea</em> and <em>the production line</em>.</h1>
+        <p>Mechanisms, PCBs, firmware and the test tooling that proves they work. For nine years I have been the engineer a small team hands a sketch to and gets a working product back from.</p>
+        <div class="cta">
+          <a class="main" href="#work">See the work</a>
+          <a href="https://www.linkedin.com/in/alejandrocuevasi">LinkedIn</a>
+          <a href="https://github.com/ac-craft8">GitHub</a>
+        </div>
+      </div>
+      <div class="hero-plate" id="heroPlate" aria-label="CAD assemblies and a circuit board from past projects"></div>
+    </div>
+  </div>
+
+  <div class="proof" aria-label="Results">
+    <div class="wrap">
+      <div><b>9+ yrs</b><span>concept to production, in three industries</span></div>
+      <div><b>$50K</b><span>yearly savings from two redesigns</span></div>
+      <div><b>50+</b><span>tooling design projects at one startup</span></div>
+      <div><b>12</b><span>museum exhibits led to opening day</span></div>
+    </div>
+  </div>
+
+  <section id="range">
+    <div class="wrap">
+      <span class="label">Range</span>
+      <h2>One engineer across the whole stack of a physical product</h2>
+      <p class="intro">Early hardware teams cannot afford a hand-off between every discipline. I design the mechanism, lay out the board that drives it, write the firmware that runs it and build the fixture that tests it.</p>
+      <div class="caps">
+        <article class="cap">
+          <div class="plate"><img id="capMech" alt="CAD assembly of a mechanical fixture" loading="lazy"></div>
+          <div class="body">
+            <h3>Mechanisms and enclosures</h3>
+            <p>Compact linkages, fixtures and housings designed for sheet metal, machining, molding or print, with GD&amp;T that survives production.</p>
+            <span class="tools">SolidWorks · AutoCAD · FEA · DFM</span>
+          </div>
+        </article>
+        <article class="cap">
+          <div class="plate"><img id="capPcb" alt="PCB layout" loading="lazy"></div>
+          <div class="body">
+            <h3>Electronics and PCBs</h3>
+            <p>Schematic to assembled board: sensing, motor drive, power and connectivity, with libraries and templates a team can reuse.</p>
+            <span class="tools">Altium Designer · Eagle · STM32 · BLE</span>
+          </div>
+        </article>
+        <article class="cap">
+          <div class="plate"><img id="capTest" alt="Rendered circuit board with a microcontroller module" loading="lazy"></div>
+          <div class="body">
+            <h3>Firmware and test tooling</h3>
+            <p>Bare-metal C and quick Python tools, plus the end-of-line fixtures that catch a bad board before it ships.</p>
+            <span class="tools">C · C++ · Python · PID · fixtures</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <span class="label">Selected work</span>
+      <h2>Six problems, and what shipped</h2>
+      <p class="intro">Each of these started as a constraint someone else could not get past: a cost, a deadline, a failure nobody could find.</p>
+      <div class="cases">
+
+        <article class="case">
+          <div class="media figure"><b>4</b><span>electronics programs led as technical lead</span></div>
+          <div class="text">
+            <span class="label">Assistive mobility · Q'Straint · 2024 to now</span>
+            <h3>Building the in-house electronics for wheelchair securement</h3>
+            <dl>
+              <dt>Problem</dt><dd>A team of mechanical engineers and automotive compliance specialists needed controllers, sensing and firmware developed in-house, with several programs behind schedule.</dd>
+              <dt>Built</dt><dd>As technical lead I cover controller architecture, PCB design and bring-up, embedded firmware, sensor development and mechanical integration, then write the requirements a design must meet before production.</dd>
+              <dt>Detail</dt><dd>STM32 microcontrollers, automotive H-bridge motor drives with PWM and current sensing, CAN, isolated vehicle inputs and four-layer boards in Altium Designer. Sensor work in inductive, magnetic and wireless (BLE) detection. Bench characterization feeds design reviews and qualification criteria for electrical robustness, thermal performance, EMC/ESD and end-of-line test, with firmware tracked in GitHub.</dd>
+              <dt>Result</dt><dd>Designs carried from proof of concept through bring-up and review to a defined path to production. One PCB redesign saves $250 per unit, about $30,000 a year.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="case flip">
+          <div class="media figure"><b>2025</b><span>US provisional patent application filed</span></div>
+          <div class="text">
+            <span class="label">Sensing · Q'Straint · 2025</span>
+            <h3>Knowing a seat belt is buckled, and that someone is there</h3>
+            <dl>
+              <dt>Problem</dt><dd>A securement system should confirm that the seat belt buckle is latched and that a person is actually in place, with a sensor small enough to live in the buckle.</dd>
+              <dt>Built</dt><dd>A compact inductive sensor that detects the buckle, combined with radar that detects the human body.</dd>
+              <dt>Detail</dt><dd>The radar side works from the micro-Doppler signature of a person. I developed the concept in-house from idea to working prototypes. Further technical detail is withheld while the patent application is pending.</dd>
+              <dt>Result</dt><dd>A US provisional patent application filed in 2025, on which I am a named inventor.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="case">
+          <div class="media"><img id="caseKernel" alt="Tooling and fixture work from the Kernel manufacturing team" loading="lazy"></div>
+          <div class="text">
+            <span class="label">Neurotechnology · Kernel · 2021 to 2022</span>
+            <h3>Finding the fault in a brain-imaging helmet in minutes</h3>
+            <dl>
+              <dt>Problem</dt><dd>Technicians probed 0.3 mm pads by hand with a multimeter to find a damaged cable or module, working around strong magnets.</dd>
+              <dt>Built</dt><dd>A plug-and-play tester that compares impedance and voltage drop across every pad, one of the fixtures and tools I designed while in charge of the quick-prototype room.</dd>
+              <dt>Detail</dt><dd>Boards in Altium Designer, mechanics in SolidWorks, firmware in C++. Other stations involved lasers, optical sensors, Peltier cells and PID control, built from aluminum, stainless steel, acrylic, T-slot framing and anti-reflective materials. The polarization fixture had to locate crystals 0.05 in long on pins 1 mm in diameter.</dd>
+              <dt>Result</dt><dd>Faults are located without manual probing. A second fixture replaced a manual polarization step that left about 60% impurities and cut two days from the process.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="case flip">
+          <div class="media video"><iframe src="https://www.youtube.com/embed/JYTNlHmDRKw" title="Interactive museum exhibit in operation" loading="lazy" allowfullscreen></iframe></div>
+          <div class="text">
+            <span class="label">Science education · UNAM and Museo Chiapas · 2017 to 2023</span>
+            <h3>Twelve interactive exhibits, ready for opening day</h3>
+            <dl>
+              <dt>Problem</dt><dd>A new science museum in southern Mexico needed a full floor of working interactive exhibits by its opening.</dd>
+              <dt>Built</dt><dd>As lead mechatronic engineer I owned the mechanics, electronics and control of 12 exhibits, built for daily public use.</dd>
+              <dt>Detail</dt><dd>It built on four years of exhibit R&amp;D at UNAM, where I designed, manufactured and programmed over 100 PCBs across four projects: custom boards in Eagle, capacitive touch sensing, I2C between controllers, Python interfaces, and parts made on in-house CNC, laser and 3D printers. When one controller ran out of GPIO, I read optical sensors as binary inputs, which doubled the I/O and removed the mechanical switches.</dd>
+              <dt>Result</dt><dd>The exhibits were delivered for the museum's opening, a joint project of UNAM and the Government of Mexico. Earlier UNAM exhibits are on display at Universum in Mexico City.</dd>
+            </dl>
+            <div class="refs">
+              <a href="https://www.youtube.com/shorts/n1g4BM86uqA">Second exhibit video</a>
+              <a href="https://drive.google.com/file/d/1cKqtPdgFucTHLrlUNzbBRcvpPJOTeos_/view">More footage</a>
+              <a href="https://museo.chiapas.gob.mx/">Museum site</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="case">
+          <div class="media figure"><b>125 mph</b><span>club strikes the mechanism is built to survive</span></div>
+          <div class="text">
+            <span class="label">Sports technology · Power Tee · 2023 to 2024</span>
+            <h3>An automated golf tee that takes the hit</h3>
+            <dl>
+              <dt>Problem</dt><dd>The next-generation teeing machine had to lift a ball inside a 4.5-inch envelope and absorb direct club impacts, at a lower cost.</dd>
+              <dt>Built</dt><dd>A compact linkage with three axial and one rotational movement, designed mostly in sheet metal, and an injection-molded replacement for a button that kept losing its paint.</dd>
+              <dt>Detail</dt><dd>The hollow rubber tee is 4.4 in tall and mounts at the lowest point of the envelope to maximize travel. Motion comes from stepper, servo and DC motors that I selected, with assemblies of more than 800 parts in SolidWorks and 80% of production parts in sheet metal. I built the prototypes in-house (filament and resin printing, laser, lathe, mill) in galvanized and stainless steel, aluminum and printed plastics, and ran the controls on Arduino and Raspberry Pi.</dd>
+              <dt>Result</dt><dd>A production-ready mechanism, and a button change that saves over $20,000 a year.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="case flip">
+          <div class="media"><img id="caseTrap" alt="Render of a pest-control bait station with a hanging hook" loading="lazy"></div>
+          <div class="text">
+            <span class="label">Pest control · Government of Mexico · 2017</span>
+            <h3>A biodegradable pest-control trap built for mass deployment</h3>
+            <dl>
+              <dt>Problem</dt><dd>A government program needed its pest-control bait station redesigned so it could be produced in volume for southern Mexico and Central America.</dd>
+              <dt>Built</dt><dd>I led the team: CAD, documentation, and the choice of injection-molding vendor.</dd>
+              <dt>Detail</dt><dd>The result is a 10-piece system molded in polypropylene: a 350 ml yellow cup with four cavities, a clear top that separates from the base for servicing and re-baiting, and a hook to hang it from a branch. Keeping every part in the same polypropylene family, with a 2% additive for biodegradation (tested to ASTM D5511 and ISO 15985), suits high-volume injection molding. I produced the CAD and the production documentation, led communication inside the team, and selected the injection-molding vendor.</dd>
+              <dt>Result</dt><dd>The redesigned device was produced for deployment in southern Mexico and Central America.</dd>
+            </dl>
+            <div class="refs">
+              <a href="https://www.linkedin.com/posts/alejandrocuevasi_plasticinjection-solidworks-design-activity-6815146927328432128-XkMi">Watch the video</a>
+              <a href="https://drive.google.com/file/d/1SOBJjlUOIaSMTeMPFG1OY2gg4dFyWfAb/view">Datasheet</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="bench">
+    <div class="wrap">
+      <span class="label">From the bench</span>
+      <h2>Models, boards and drawings</h2>
+      <p class="intro">A sample of the day-to-day output behind those projects. Select a category, then open any plate at full size.</p>
+      <div class="tabs" role="tablist" aria-label="Gallery categories">
+        <button role="tab" id="tab-cad" aria-selected="true" data-set="cad">CAD assemblies</button>
+        <button role="tab" id="tab-render" aria-selected="false" data-set="render">Renders</button>
+        <button role="tab" id="tab-pcb" aria-selected="false" data-set="pcb">Schematics and PCBs</button>
+        <button role="tab" id="tab-draw" aria-selected="false" data-set="draw">2D drawings</button>
+      </div>
+      <div class="grid" id="grid" role="tabpanel" aria-labelledby="tab-cad"></div>
+      <h2 style="margin-top:64px">On video</h2>
+      <p class="intro">Short clips from past builds.</p>
+      <div class="videos">
+        <iframe src="https://www.youtube.com/embed/S7MhJgh1Vdk" title="Process video 1" loading="lazy" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/7UBPsbrKzyI" title="Process video 2" loading="lazy" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/j4D5QkkPF8c" title="Process video 3" loading="lazy" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="approach">
+    <div class="wrap two">
+      <div>
+        <span class="label">Approach</span>
+        <h2>How I work on a small team</h2>
+        <ol class="principles">
+          <li><span class="n">01</span><div><b>Prototype first, argue later.</b><span>A printed part or a hand-wired board on the table settles a design question faster than a meeting.</span></div></li>
+          <li><span class="n">02</span><div><b>Design for the factory from day one.</b><span>I choose processes, tolerances and vendors while the design is still cheap to change.</span></div></li>
+          <li><span class="n">03</span><div><b>Own the result, not the discipline.</b><span>If the product needs a fixture, a script or a supplier call, that is part of the job.</span></div></li>
+          <li><span class="n">04</span><div><b>Leave a trail.</b><span>Drawings, BOMs, libraries and test procedures, so the next engineer does not start from zero.</span></div></li>
+        </ol>
+      </div>
+      <div>
+        <span class="label">What colleagues say</span>
+        <h2>Recommended by the people I built with</h2>
+        <blockquote>
+          <p>“Extremely diligent and productive.”</p>
+          <footer>Jerry Leung, Electrical Engineer at Kernel</footer>
+        </blockquote>
+        <ul class="people">
+          <li><b>Dakota Decker</b><span>Manager, Mechanical Engineering at Kernel</span></li>
+          <li><b>Alex Borisevich</b><span>Lead Hardware Engineer at Kernel</span></li>
+          <li><b>Alexander Fucikovsky</b><span>Projects and Exhibits Director, Universum Science Museum</span></li>
+        </ul>
+        <p style="margin-top:20px"><a href="https://www.linkedin.com/in/alejandrocuevasi">Read the full recommendations on LinkedIn</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="background">
+    <div class="wrap">
+      <span class="label">Background</span>
+      <h2>Where the experience comes from</h2>
+      <div class="track">
+        <div><span class="y">2024 – now</span><span>Senior Electro-Mechanical Engineer, R&amp;D</span><span class="o">Q'Straint · wheelchair securement</span></div>
+        <div><span class="y">2023 – 2024</span><span>Senior Design Engineer, R&amp;D</span><span class="o">Power Tee · sports technology</span></div>
+        <div><span class="y">2022 – 2023</span><span>Lead Mechatronic Engineer</span><span class="o">Museo Chiapas de Ciencia y Tecnología</span></div>
+        <div><span class="y">2021 – 2022</span><span>Manufacturing Tooling Design Engineer</span><span class="o">Kernel · neuroscience startup</span></div>
+        <div><span class="y">2017 – 2021</span><span>Mechatronic Engineer, R&amp;D</span><span class="o">UNAM · interactive science museum</span></div>
+        <div><span class="y">2005</span><span>Founder</span><span class="o">ISE · electronic security and custom hardware</span></div>
+      </div>
+      <span class="label" style="display:block;margin-top:44px">Patent applications</span>
+      <p class="intro">Named inventor on four US provisional patent applications. None has been granted yet.</p>
+      <div class="track">
+        <div><span class="y">2025</span><span>Seatbelt buckle inductive detection with human body radar detection</span><span class="o">US provisional patent application</span></div>
+        <div><span class="y">2026</span><span>Webbing braking system for a wheelchair securement system</span><span class="o">US provisional patent application</span></div>
+        <div><span class="y">2026</span><span>Vehicle securement system with combined control of a dock and electrically locking retractor</span><span class="o">US provisional patent application</span></div>
+        <div><span class="y">2026</span><span>Restraint angle sensor for wheelchair securement</span><span class="o">US provisional patent application</span></div>
+      </div>
+      <div class="creds">
+        <div>
+          <h3>Education</h3>
+          <ul>
+            <li>Master of Engineering <span>· Universidad Panamericana</span></li>
+            <li>Postgraduate in Robotics and Automation <span>· Universidad Panamericana</span></li>
+            <li>B.S. in Mechatronics Engineering <span>· Universidad del Valle de México</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Certificates</h3>
+          <ul>
+            <li>SolidWorks Simulation Standards <span>· 2026</span></li>
+            <li>FMEA Fundamentals <span>· ASQ · 2025</span></li>
+            <li><a href="https://drive.google.com/file/d/1CK6_q1N_3Lz1pngi6Zloocdk_R5nT3_y/view">Laser Safety</a> <span>· 2021</span></li>
+            <li><a href="https://drive.google.com/file/d/19VAIAxw5w5UkiTfjUdJjZ5FhtVp3SiHK/view">Electrical Safety</a> <span>· 2021</span></li>
+            <li><a href="https://drive.google.com/file/d/1TacUVeS-R2OkRMVCHOJNopVkIqCQpZgv/view">SolidWorks Mechanical Design</a> <span>· 2017</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Outside work</h3>
+          <ul>
+            <li>1st place, national robotics competition <span>· 2015</span></li>
+            <li>3rd place, Bogotron robotics competition <span>· 2015</span></li>
+            <li>Built a 3-axis CNC milling machine from scratch <span>· 2015</span></li>
+            <li>Designed a gripper for an ABB industrial robot</li>
+            <li>Organized an internal robotics competition at Kernel</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <span class="label">Contact</span>
+      <h2>Have a product stuck between prototype and production?</h2>
+      <p class="intro">I am based in Fort Lauderdale, Florida, and authorized to work in the United States. Tell me what you are building.</p>
+      <p><a href="mailto:alejandrocuevasi@hotmail.com">alejandrocuevasi@hotmail.com</a></p>
+      <div class="cta">
+        <a class="main" href="https://www.linkedin.com/in/alejandrocuevasi">Message me on LinkedIn</a>
+        <a href="https://github.com/ac-craft8">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <span>Alejandro Cuevas · Electro-mechanical R&amp;D engineer</span>
+    <span>Fort Lauderdale, FL</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var BASE = "https://sites.google.com/sitesv-images-rt/";
+  function url(id) { return BASE + id + "=w1280"; }
+  var sets = {
+    cad: [
+      "APXyLQcUw8hWaYzFNrSCax72qngs3B_Em_orsC_FvGVuCGs28fF-CYo_vZ4GU3h0xekoXKsQ0sLszrfWNIgDa6ZzmkLZZAsIZKVPYijTrsoCz038rnSBQZLcJqliJ7pX7RXMzcsTnay22jegZ2BDDeLFIqin_pW04QepQryr89nCYFXafTDlwTSlOVT7DuHINjJbchJxiWx3eafKB02qx3SGTWo_MNICGBAB_L7rRyzkxn8",
+      "APXyLQdTdHCQ-_FK0qTCywSNwIh0bBFJtIFXOeMbme0PoXG_cQfwAVRJIah7q5KDOztswfzU2_kQKts9nYSRN7Yj0EyxasFKlbUZHXG92t60XAJlWdHBisoSpdA0_hfJfUaA-QsgiLRdebLXDjUoJdOYIuC8WaQZNjFQu_mehVWbGqVnIz9bH86HMBwAEuTfoQuZ3wClZlBrviTp6PGpVt7_hq6hvKBVlJ7LpTr3NRct",
+      "APXyLQfvwLN3PecY04SMI5OYeWJlHSRe9ZEDDeem7IXFjyjzEhhsDmrPl1lDqzCgcJ_F185C2o-Xki8ZJjfyvRS8gpUjSBQaDk1xwFV6wJ03CMIkA2RbCRRgovsMA1x8lbQC54lbiz8zg9zok1cfipZE0HRTpyaIEUvpvy6uzaOGFr5iLvNI4oJHkJpOU8me4m0Qb6ye8hOjzObHE58eoy8sOdcbvczZOPyxQUs0WnUOcLM",
+      "APXyLQfanhn_-Cd6Z9y1rSTKjO6BKK1DRZRF2l6pPZ23QVj7WHFl2MYjVJ3PUovBg1DPq1-f-7h7tF9eOjxUijdeQ3T-g6GoM13D2ZYTO62P5yADMpW750h3Jr-ugszv48MNDTVthO1hUYrzJojdijEqU9y6inQtu8DQm6PX42AYgjHKl23CD0uT5daQAZnYj3mZetJ0XsRTz_RwMFtvyYFamoEC9SBamem4RNK6RwCW07w",
+      "APXyLQdI5fYISAVWoRVbUm0_-uL6WsxUpWSHuLXAL3UeNb0xbNwdI4unI7GKmXT6UILme-aaFJFDFLBohqo6vi5DS6ux5RQZ2S_pWyl48O1EsGJ01ZSfJlPCFvI0di9-a8Rh3RQflweppMcpXjQ7TMOwuk8b_tT-b_3Y8Uc7vSd5FA0J5Wk_Hl6gJupXIRH9T4YMp_P_t7zI2TeLaKYhw_oOhsZlqGM0KdAEKg_0hk8VACs",
+      "APXyLQfta7Ye3fIaB7h_Rc0i8W1P_0-8DskbExEAa3UtyIJ2nywFX5fS8V_MjQkcjXTzVqS2ZlHFvR_EaIzGQfp7VWY5p8LE-LjvrZips_ymbdzNMeTihY8RAnzO6v_IORSdSnveK_0z9HwCKvvZivaMJZMRC1lzLG1StMFtwS9EEW7n7LWtiijNyBAhcaZ-uspG6qGy47jWwOmduBT98Mh5cFm0q3dWSRpXlthgmeM5Lk4",
+      "APXyLQcPLE1Y2D8dFj1JEUXhuZuAG6TxfMjtBNaHIzMjUCgKTwfQR1o-bBwZ7RW3MXmxzk1DfzV4ZyfeZYcK07dSSpdsEtqoKsQ3XkAZGbI1rMu5Gor-I_3M9l1g8KwFWXwz09jInlUftXq1JIhZy1n_X-cryJtXcq1FIBGT-YZoPoIO5nhl3ja2ZPJImPwRQcFLKPtQ9o-b04iPf_zDMq2mO8Dx0IJD6nM5Ww_mNZVX",
+      "APXyLQfhELrm_82KoH315uFq_IJBfVrN-cFaTiP12X0XwUDGGRA7SIrOEsw5fjO9DAJmg7HFPflM1S2X2Gh2QToy6m-P4Azf-QZuTd1quWE6HiSkbughKJaZNbQcv1bNwTxXidsupe2YRw6mSoRDll-SGvNdok5_2xVSwN4I6vY-XHwDmDX7eWRtunIJ1ntxa9qe8-5UTYLmk-kEaTM_ccfK736b-ysmmWlsXw1YNz1D"
+    ],
+    render: [
+      "APXyLQf-RVRN1zZET41158-HIo96TFj-3IngPntPjTpX0jb4GKvR_R3SUb_tmrkBseF2moUoeql-xG3qafOBfa-7Ny6w8o0p4v4mljYUf_-Jc3z4BrymtpC6VBQwGAyrgarKHMtUHOGJpJoLnvhNTcGx72ksSsvaGuJs0e8OVhe95N6d0ruypExb2Qh6feDegPyM3J4LeGyERxPt_C6ILtmfEbsA6w3o14XKxRBN3LrJ-AE",
+      "APXyLQezyqRt5ifQYP-50OVa5ETe7KAhQuESIYZEejrqM-OUnRaiPF4pZMNl7l_QrsKpJMXYSP3sKgZLusPolZ6elD3gNzhxq590b2qCbiyiUoXwvleeEawOdGbb2nWH5nHLoP8oQwj63XqD5Vw_zaHMat6nCUWiyyOt6zhLRRFTqJ8LM9sY2iO-bIzT1UMTTslt4b5_a5Leo_dP-CiwTSV_7kLqtS7XyLSm9u2463LF",
+      "APXyLQeSlA8Gt5ySApe-tPLY33mW9Z6ejjUM19O8D33x_bOWoqnWEvucjpii8WhthAiZHSoh_jJsdqcMzIfB5vtZrF1mC9abX0ve56kjzoJyX8UqeIcXRQNRDjYrXnnTsF3wNsKbS41WXdfyxSWMNhWt2w3oro4VoOFfne4KSr1qbkWWnGih9HDRFPb0qvVi3odID_YJhJfIaOz_r6VHZU6D4WI7hZqYqDI7eR5WGWIYte8",
+      "APXyLQdhOAHv4PEQ26g0LU9gL0j8nsY1s_x3jgUaylgGpR7GNIEbsf5a0QUxIvVYd6DmsSEyP2YmIrSh9uTsuAb3UoMX12FleBrpqP9PJwb2egU_fg2lI3IseUlVm1NdNqoR3VOuy-TTqh8QZXEOfH1JZWX7sPNNE285BIoqzPWR4GbPm9s50ozALDQ21mwqVSCmqd2UtLnSNihTn6E0bYJvVHc_DZTvnA9Q8qmWD1kacrU",
+      "APXyLQfSQxJIezPBTXPObEst2Q9uIn-MXdJdSk0iJZ22uDDHZMD7hHQQ6m7zoiL_Qm05cH1iBv9eLGPYvXV4z6546_fvOf_8GT_phMDGrJJGZOTvKohnWzMrgHVOge1ZxsSILn1o19NfWj2VvZKVx2mpK0CiGYB9BtrDjKRbAO4LjC7f8ktfmODuaNKmED1AWTH0dlvvLaD0kMR0vGOwnv4u1TzTshVLdmrjsvqG55TFB5U",
+      "APXyLQd8TqbzVnI0PJ2sSwSwHeyE7zub-qNvqP01jm-A8Y9Cdt0djNdS6hnE-suqFkAtUshC4n5HhAX-HHp3dqDV3B_r6sTU2zllWAEwwFn4AIEE6zjhIh0ErXdyAqh3v-7QN1H1V0UDAQoOFeAbUmKRS3SNytK_TxPhSy4BtYCy6ZXnP8dVExhczeCpCyGWGMBZZAqvpwcKQijvE6uWxYRXbL_XxWXTeuqVJwNQWrpmJPE",
+      "APXyLQee-DDmndXteoMQJoLJfIKXeIFeS2jKS53TXCNORj7O09iVMT2_zOlKn-lqmK5SCJfsw50Xyx5vE6F8sqYD-2662-pVp_aiR2KVWxf-7l6QNNqzojYYc-8nDda6QIv2nIukPqQwAqGpyKmLInEe5XC0ooBXgWLPTOXFRW06Xb4lP6VVMqjM1AA93pOfJjjpPLubbh74_yCo57At8rOorMbi4tY1v3JEcqKy2dl6Jk4",
+      "APXyLQdKfFcwUC2hkT0IxtX0IBjgFNS3XLdMCjzyAxCxKxmn9ctf-IIj7iO_keZ0kbFC6fRQnwHPaPa0y25kTmcKUUe-Dzberh6BaqJ9u1LkuSLhZt-Feu2ur0U6_I51XawYkbs6jblZRjFL6SP5yXRx9I8_E5Ytgh9bceewfeVkymASamQl7amTdSB6080y713peI3KfYoJAawHcQ0xU6FTGV6IGdId0RbG6oWR27vbrOA"
+    ],
+    pcb: [
+      "APXyLQfYTSZrKir5Bb3nAmEQkjkuyEaV-USacpIwea-C6AdfIT1CGs7QVPw6ejCv3zSQ2KBaN9JwHoNlhaDaMaxuwvse0DE2PqHsgL9gFPQrTrppD352G2U11yWyM8ATNVy9w6gWPdcy5pXtQauiME0Di5AUr4mvpzNKE92ON-qyPfO2dALzaBR2YHqIsFNBGA9Zpp29mcrebRtNWWgJsCaXAOcpmjxN8iBhkZaXvza9b9Y",
+      "APXyLQe3PkNHieGDQcXeeqXfwPPPc_DN0PAq0tXlHv6QFovS_rWrdSAA-airfAI5sMWYkvo9xCo4D5CPb_oIXwUSO3AJ2mgDLKkclSgfNo1dxpWmaqHQrTLLmuF_wUKEO75wHpOnFxjDK82SRgo7Q9A5YfyykOXP7gT0LRhwwYNHYeiYRIjO4V67Nw-9yju1snFRJhoujLHnfb8RnnX_GYfTH1Gk5Fzoe-ZuFSBlZzZ3buU",
+      "APXyLQe4duO5UyNQtE6xI3Lgx3Erz7wn3kPtloV-p0sFvlz3I5L3rF9dk8UaXcH3zKRn8GNRWQYJwRn3tw74kM3dqkcYpS__PeQ9jnqMKTT3ZC6dtJOXWDkknEuAlcgkJI9Z8dgglbZn1-RW7dQ4ISh-zBRanUFjGSWereDn5m4pfXtd-p60LULvOHKhDBkwjbSFM7Q_F17Qf0b9LSUMNEwoANV_PfRvViN76Bwq139d0qY",
+      "APXyLQe5SfFy0_5sus46ukmTkFY1n_vqNt_Baq2j2LOTAdJ1gvNcYQIapuFoQ2l4sz62B-y_NqqvK9vJelqsy-YMGVhf6l5jXL_TluCg5mSK3gwlDuqp6vsxioxtDcnN1yCH1KsnVqJamii0lh8pEG19GJJ3hjRV3SyK0VKlGjl0NWPD8fhHL1N15CB_zAjK5tLaxv5lr8h3gWUyPhAEJ_kJZnfYb8jt3ppTbzOjM8hv",
+      "APXyLQeNREh90usH08sCE6XS6Agti-WWez5LibR7ZOjbHfAwUa46LgJT-omW5NKbTQxnTpP1CLvT_xDUmZUeRl9X-5fzr3tI0a_aldLHR1IXVWjj6yfE_EKHiV1QWqS-Z0MV0Dg1XNpDCUWVd5oRtECSqemKaYHKkRhwAnYPZNEJPjvaN4JCy_4h_uQZ-0j3ltGSMjm1LVBoBiQVbOeOC-W4OrpQrQFopcHF6ioqgOCc",
+      "APXyLQfJkxK_o_bc7Flhn8XL7-AB_9fLysVZT6NE3q78A5utDf_c-Li_aHFebhiKnZRb5ZccO5SEaPpDd7n2_cw62cdExw7xRtmy98FbBFPoNIw8zRpWv17bkbJrCVJukNyR9CXHBnZ3If0VoYk1ZgFzX_lqeQXQyO-p8cyjbznBceKpqgYjfu7x5IwjAgkaNC8tXnRkGYCyM2F41KPpeLdKc9ND605g4Mf1ubCs_-RRVMQ",
+      "APXyLQdd7d_dPmZ2R29e-bRQ0neRmnKkEEe55eZZpnkgm1zuDHrgfnNg2ceSnt_CdR9-lCGBzb-BM3X46Fj8MNCzQlV-5BKj8Xpnk-lfhxj6zzXKU_05xPTDgMAYWXMvc77GuZOziQy8OjJv0kkuIfzYh7ZkeNX4cvWQCx_TQYiklj1jkDB7fOCoZZ90ZwQj1ghQkoAJtd_TpkYOfj2P67eb4AyS4YZmjfZWnIYAWZenYxY",
+      "APXyLQfpx-ZNc3O90UWmuhcTewadpi9mYfV0vDMIf-Z9TWKMs59dL0ye_iw18p2QEVQWB1X48oUTTQ-2RAeb0nHJQVTpXZGeFFCn2GV0BjC5lmxyvLEYPRmI54PPfaZEniLaqgKGczFHLZTIZiEll9DeD5Eiao-PIqfABmPOpmUs9DIOYmWNOhFKdjwEx-yBcHPOjBAx4u_HoWiwuXcqmjzOtLjVh-P9MFvAIFdbbkUef6c"
+    ],
+    draw: [
+      "APXyLQeGGpwmHa8d_O-YjJMS1-m93xy_Bp-R9eZv236e7-5sH5u1dcctW5U4KFW_0QZwd1NxNiUpjWsetIiz3wjdzTAMbnjYuJ6K4WJKL5O_pXo8SFmx0E0CR-Ltc5WLQsREuwYgvX78DoUVFft09btkvVdwkIOUwaHbqL1A5eHoKSUYGSuar4ldrm22tHrfCuTWrLsD1txErDX4BvszGCZiVPteOtQcse2yU48oMiRnUxs",
+      "APXyLQcbnEu8xxJI-wyMn0ZBJm949aNWZ37y3PwrVdE-rixUVN9qqjH5FyLz1M2_GOn-p2rE-CbC6tQtBq7DJSoAZEOUvaUUj50x2c7RM7T8HwaGIopiBIrNQpURa8TGzs2sbn1Gdpp-ZMs1-uOvvqfdkUi558Ed845cyp5k9VyJ_6fLsC63EdsGwjeFsD3OLlX4fQYEQIVE1Jz9r0ECiF5kCRsUVBVbIWgwhw8unIJg",
+      "APXyLQfy0filBLSCNVH3rrRd5PhIbUSKEbBC3bt0g7F49x5vCrDJkkj84YYcJ9_SCV1GJp5WyPvDB7aoLqRrOQqCeHzI4JF3MgdkuC8B_kybjY2wEgNln_ukGKqP3dx-qA87n-dmOx0PTmR4SI6KIL702okWvU2OiXQXXdn-h71euAF45VL73K19_9yEUoHXyGxwOTxzoQ92gSv_e1M-3uuauy4e6jkNF4Rx3Vrq1DyI62w",
+      "APXyLQcFZbWdeDdkTIlQyfb_wsh5W3mru-qxLlsBH1BBD40IMJf7fdM3E9-c1UVeODe5QA-jneFmeoutdcz62EO5q-y1oRGDR23YVVV_EaX6WKzSfYqTfBsBRrsuoVUaOLMVzxtrYmHSEry_-RHFElTUiSaPavR_VIasMNmp0lqcJCziph0IiIMsrzlv6A_tESk3b6bmodPWBmzG4N8GYUJ4Z9pBL3ql6fGeWKQ4EFNXvWw",
+      "APXyLQdQ-G7Xvtga3ve66_M5hnsCUjr0JZuz_QGXTLe-kucmbiOH6aqfg5FAapyVDunDgffc8tqgofVwssNnPRcxserMTvNXqE2K0yWxabljlzxSe4lVQnfreL--lRRS-oCgwP4cdpzHpajQhioLloMy2_l3bN9DnHNn-5CUYQQpkIBWuKG9Ofo-5KXGRmgbwv3Bas-CzYRieaJ5rI22AqT-0w2vXXxjHj7a8DHZXjM5",
+      "APXyLQfaEs8kfYFrz7vfOezgrjy0QUNglL0-2d_wgUZeAM0wihSAR5thXWTUnUm267Sdm6yHXWcP9j5wdY3c9yv5wXOhPZLGBzh6WsXN0Xbg3YP8hpLABh8FGiREpWEDPbVafgoPUl4rGTI6v02R6F1nHRIU5syHY1WYQASfDeBU7rFOXuaJ7pxTvo4-EueuSjUt1EWAii4wc__foetscOstzO19sFrNxj_CnV7TNHrXNzQ",
+      "APXyLQfGvgLX_zS-BQ1ArO52mafZ3A7xvJQJ2r6I8LWI0RhoY3T7tQb2vwHwZoWu9-eAcm8OSIoLZeQA5g7rOXdPwoNQDXYzEePK3hiRzhCiUlIpx3p883ws8VGKK3uItN8W6_KfX1jvg2cLhv2YkIAkXSIBbIzt9lQbil5GwQ18wmyyNAXIsPwyosgFIAhmpidz6eXGzOYArvZigFD2oTgwXElaR_k0o0HRNuEuMtfw",
+      "APXyLQfwE5sJgIvyH-ZgjkOD4SuMGOCaSSarJ-xP0_NlYlkmKTrUb02vs0IHfRBYmnZfm98fu1-5pg1UT5TjXhJo3oPxKyl6pLZDy0z3wHelMFifMarYTi1t2KF6wZdGjF_If9slLYw4qaKxOZg1cRd3zSc_Y4mWQS1ghPreaY_gK2hjitL7LIugskIqLPyl4DIjnjLtQ_W9N6LgfOmfMKqYz090Vt4ClVp4bM-QNU6HGe4"
+    ]
+  };
+  var names = { cad: "CAD assembly", render: "Render", pcb: "Schematic or PCB layout", draw: "2D drawing" };
+
+  function setImg(id, src) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.onerror = function () { el.closest(".plate, .media").style.display = "none"; };
+    el.src = src;
+  }
+  setImg("capMech", url(sets.cad[3]));
+  setImg("capPcb", url(sets.pcb[5]));
+  setImg("capTest", url(sets.render[0]));
+  setImg("caseKernel", url("APXyLQeHuYSW1pDdXZNQkHcV0FDN1W7c57MsTOvqaei6XxSoIcouODRUlEzfqMWrKCQ86e3CbYpdNgm-jGzCB0goEAKD_hsaO2hVaf57HmrFZi3rDj7MnfKZGoMijTETTXH_rL417Xi0rmBbVTvyd8Hifcd4xKpKB0lTMzNCNMM1EPHV76J_GmpwotY7jx8DCy0Zt0TqZ2e6812ocZroHnw475XJ2j1w25CdJN4gvecyeJY"));
+  setImg("caseTrap", url(sets.render[4]));
+
+  var hero = document.getElementById("heroPlate");
+  [sets.cad[0], sets.cad[7], sets.render[7]].forEach(function (id) {
+    var img = document.createElement("img");
+    img.alt = "";
+    img.onerror = function () { img.remove(); };
+    img.src = url(id);
+    hero.appendChild(img);
+  });
+
+  var grid = document.getElementById("grid");
+  function show(key) {
+    grid.textContent = "";
+    sets[key].forEach(function (id, i) {
+      var a = document.createElement("a");
+      a.href = url(id);
+      a.target = "_blank";
+      a.rel = "noopener";
+      var img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = names[key] + " " + (i + 1);
+      img.onerror = function () { a.remove(); };
+      img.src = url(id);
+      a.appendChild(img);
+      grid.appendChild(a);
+    });
+    grid.setAttribute("aria-labelledby", "tab-" + key);
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tabs button").forEach(function (o) { o.setAttribute("aria-selected", "false"); });
+      b.setAttribute("aria-selected", "true");
+      show(b.dataset.set);
+    });
+  });
+  show("cad");
+})();
+</script>
+</body>
+</html>
