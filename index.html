@@ -15,7 +15,7 @@
   color-scheme: dark;
   --wall: #101316;
   --wall-2: #171b20;
-  --plate: #eceef0;
+  --plate: transparent;
   --text: #e9ecef;
   --muted: #98a2ad;
   --rule: #2a3138;
@@ -108,6 +108,10 @@ h2 { font-family: var(--font-display); font-weight: 700; font-stretch: 112%; fon
 .grid a { background: var(--plate); padding: 14px; display: block; }
 .grid img { width: 100%; aspect-ratio: 1; object-fit: contain; transition: transform 0.2s ease; }
 .grid a:hover img { transform: scale(1.04); }
+.grid a, .cap .plate, .hero-plate { border: 1px solid var(--rule); }
+.grid img.ink { filter: invert(1) hue-rotate(180deg) brightness(1.6) contrast(1.15); }
+.vlabel { display: block; margin: 36px 0 12px; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); }
+.vnote { color: var(--muted); max-width: 62ch; margin: 0 0 16px; }
 
 /* Videos */
 .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -360,7 +364,22 @@ footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-betwee
       </div>
       <div class="grid" id="grid" role="tabpanel" aria-labelledby="tab-cad"></div>
       <h2 style="margin-top:64px">On video</h2>
-      <p class="intro">Short clips from past builds.</p>
+      <span class="vlabel">1st place · national robotics competition · 2015</span>
+      <p class="vnote">My autonomous sumo robot won the V Robomatrix national competition in Mexico: my own mechanics, PCB and code. <a href="https://drive.google.com/file/d/1cXe8TN2yluke9FTJlw762DDWLW4Bk4OE/view">See the award</a>.</p>
+      <div class="videos">
+        <iframe src="https://www.youtube.com/embed/uJjJaLtUXnY" title="Robotics competition semifinal" loading="lazy" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/bkibt28tuMQ" title="Robotics competition final" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <span class="vlabel">Museum exhibits in operation</span>
+      <div class="videos">
+        <iframe src="https://www.youtube.com/embed/n1g4BM86uqA" title="Museum exhibit" loading="lazy" allowfullscreen></iframe>
+        <iframe src="https://drive.google.com/file/d/1cKqtPdgFucTHLrlUNzbBRcvpPJOTeos_/preview" title="Museum exhibit video 1" loading="lazy" allow="autoplay" allowfullscreen></iframe>
+        <iframe src="https://drive.google.com/file/d/1IG9ZRH4UfrtPvxDDIK3HDH2Y1Oi9_RLF/preview" title="Museum exhibit video 2" loading="lazy" allow="autoplay" allowfullscreen></iframe>
+        <iframe src="https://drive.google.com/file/d/1vLQV3weM6Xr_56iaTaIgFcy64rIAmFL4/preview" title="Museum exhibit video 3" loading="lazy" allow="autoplay" allowfullscreen></iframe>
+        <iframe src="https://drive.google.com/file/d/1OQX81VS6vGrw85jwsiqsrvB_Wfr5Qehn/preview" title="Museum exhibit video 4" loading="lazy" allow="autoplay" allowfullscreen></iframe>
+        <iframe src="https://drive.google.com/file/d/1DT6LWzcKRFxVrZNS2DygTCdXLd_JT54t/preview" title="Museum exhibit video 5" loading="lazy" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <span class="vlabel">Design and build clips</span>
       <div class="videos">
         <iframe src="https://www.youtube.com/embed/S7MhJgh1Vdk" title="Process video 1" loading="lazy" allowfullscreen></iframe>
         <iframe src="https://www.youtube.com/embed/7UBPsbrKzyI" title="Process video 2" loading="lazy" allowfullscreen></iframe>
@@ -440,7 +459,7 @@ footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-betwee
         <div>
           <h3>Outside work</h3>
           <ul>
-            <li>1st place, national robotics competition <span>· 2015</span></li>
+            <li>1st place, V Robomatrix national robotics competition <span>· 2015</span></li>
             <li>3rd place, Bogotron robotics competition <span>· 2015</span></li>
             <li>Built a 3-axis CNC milling machine from scratch <span>· 2015</span></li>
             <li>Designed a gripper for an ABB industrial robot</li>
@@ -501,7 +520,6 @@ footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-betwee
       "1VjHZaObhDpY-BxGyHNmqMJQygTQ85iB5",
       "1YU7Hx_hSlcgCUgwMAt5FPcJDwgXhJqlI",
       "1Xg73bnxomPduX2cNIsXLcWjFla5111hI",
-      "1ODqR2zOi3jKoBedfV1Euw_YWtzX4QmD8",
       "1YLXvmMJHjWwaJ8Gphv9hNI6aj56sOwBT",
       "14JvPXt9qDE_E9K3QBFxO9pvdPLcP62fz",
       "1Kro7h9txygDYsuvk8Cg8HxbrUGTVIlj8",
@@ -535,7 +553,7 @@ footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-betwee
     el.src = src;
   }
   setImg("capMech", url(sets.cad[3]));
-  setImg("capPcb", url(sets.pcb[5]));
+  setImg("capPcb", url(sets.pcb[3]));
   setImg("capTest", url(sets.render[0]));
   setImg("caseKernel", url(sets.cad[6]));
   setImg("caseTrap", url(sets.render[4]));
@@ -560,6 +578,7 @@ footer.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-betwee
       var img = document.createElement("img");
       img.loading = "lazy";
       img.alt = names[key] + " " + (i + 1);
+      if (key === "draw" || (key === "pcb" && i < 3)) { img.className = "ink"; }
       img.onerror = function () { a.remove(); };
       img.src = url(id);
       a.appendChild(img);
